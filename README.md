@@ -10,3 +10,12 @@ Crear un servicio desde este repositorio, rama bot-despacho-cloud. Usar Dockerfi
 4. Mantener una réplica, volumen persistente y sin suspensión por inactividad. Revisar conexión y límites de gasto. El cliente WhatsApp es no oficial; puede desconectarse o estar sujeto a restricciones.
 
 Los enlaces de mapas son búsquedas referenciales, no verificación geográfica. Los campos ausentes no se inventan. El analizador necesita validarse con publicaciones reales. No se reintentan envíos inciertos automáticamente. Docker ejecuta las pruebas de parser al construir.
+
+## Modalidad gratuita (entrada de notificaciones)
+No se consulta la API de X cuando INPUT_MODE=notification. Puede alojarse en una máquina Linux con Docker y almacenamiento persistente, por ejemplo Oracle Cloud Always Free sujeto a disponibilidad. No se ha desplegado ni verificado esta modalidad.
+
+Variables privadas: INPUT_MODE=notification, NOTIFICATION_TOKEN (secreto aleatorio de 32 caracteres o más), X_USERNAME, VEHICLES, WA_GROUP_NAME, ADMIN_PASSWORD, DATA_DIR=/data, WA_CONNECT=false y LIVE_SEND=false inicialmente. Mantener X_BEARER_TOKEN vacío. Proteger el acceso con HTTPS, no exponer HTTP sin cifrado.
+
+En un Android dedicado: seguir únicamente la cuenta de origen para notificaciones de publicaciones, activar todas sus publicaciones, y configurar MacroDroid para capturar exclusivamente notificaciones de X cuyo título identifique inequívocamente la cuenta. No enviar notificaciones de otras aplicaciones ni información privada. Acción HTTP POST a https://<dominio>/notifications/x con Content-Type: text/plain; charset=utf-8, Authorization: Bearer <NOTIFICATION_TOKEN>, X-Source-Account: <X_USERNAME>. El cuerpo es solo el texto de la publicación de la notificación, no el título. Si el título no permite identificar la cuenta o la notificación está truncada, no activar el envío real. La cabecera identifica la cuenta declarada por el dispositivo, no autentica el origen en X.
+
+Probar con textos ficticios y después comparar notificaciones reales con las publicaciones originales. El panel registra las coincidencias; la hora y fecha de recepción no son la hora ni fecha del despacho. Repeticiones de texto idéntico se suprimen durante 24 horas (puede omitir avisos idénticos legítimos). Confirmar grupo y disponibilidad de la sesión, y solo entonces activar LIVE_SEND si el responsable autoriza. La API y el mecanismo de notificaciones no se usan simultáneamente. No se garantiza entrega de notificaciones ni permanencia de la sesión. Es un canal complementario, no oficial de despacho.
